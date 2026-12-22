@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Room Below the Tide — an escape room</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#04121c;font-family:Georgia,'Times New Roman',serif;color:#f3e9d2;overflow:hidden}
+#stage{position:relative;width:1280px;height:800px;margin:0 auto;background:linear-gradient(#0b2a3a,#071c29 60%,#05141f);overflow:hidden}
+header{position:absolute;inset:0 0 auto 0;height:64px;display:flex;align-items:center;gap:18px;padding:0 22px;background:linear-gradient(#000a,#0000);z-index:30}
+h1{font-size:30px;letter-spacing:3px;color:#ffd98a;text-shadow:0 2px 12px #000}
+h1 small{display:block;font-size:12px;letter-spacing:4px;color:#9fd8e8}
+#tide{margin-left:auto;text-align:right;font-size:13px;letter-spacing:2px;color:#9fd8e8}
+#tidebar{width:210px;height:10px;border:1px solid #9fd8e8;border-radius:6px;overflow:hidden;background:#06222f;margin-top:4px}
+#tidefill{height:100%;width:12%;background:linear-gradient(90deg,#1e7fa8,#57d7ff);transition:width 1s linear}
+button{font-family:inherit;cursor:pointer}
+.hbtn{background:#0d3348;color:#ffe9b8;border:1px solid #c9a45c;border-radius:8px;padding:8px 14px;font-size:14px;letter-spacing:1px}
+.hbtn:hover{background:#15506e}
+/* room */
+#wall{position:absolute;left:0;right:0;top:64px;height:520px;background:
+ repeating-linear-gradient(90deg,#12394c 0 118px,#0e3042 118px 122px),
+ linear-gradient(#17455c,#0c2c3e)}
+#floor{position:absolute;left:0;right:0;top:584px;bottom:92px;background:
+ repeating-linear-gradient(90deg,#4a3220 0 150px,#3c2919 150px 154px),linear-gradient(#5a3d24,#2e1f12);
+ transform:perspective(600px) rotateX(18deg);transform-origin:top}
+#rug{position:absolute;left:430px;top:612px;width:360px;height:74px;background:radial-gradient(ellipse,#8e2f35 55%,#5e1d24 72%,#c9a45c 74%,#5e1d24 78%);border-radius:50%;cursor:pointer;z-index:5;transition:transform .4s}
+#rug:hover{filter:brightness(1.15)} #rug.lifted{transform:translateX(46px) rotate(-4deg)}
+.hot{position:absolute;cursor:pointer;z-index:6}
+.hot:hover{filter:brightness(1.18) drop-shadow(0 0 10px #ffd98a88)}
+.tag{position:absolute;left:50%;transform:translateX(-50%);bottom:-24px;background:#000c;color:#ffe9b8;font-size:13px;letter-spacing:2px;padding:3px 10px;border-radius:10px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+.hot:hover .tag{opacity:1}
+/* window + sea */
+#window{left:56px;top:96px;width:300px;height:330px;border:14px solid #2c1d10;border-radius:150px 150px 8px 8px;overflow:hidden;background:linear-gradient(#7fb6c9,#dceef2 45%,#2e7ea6 46%)}
+#sea{position:absolute;left:0;right:0;bottom:0;height:46%;background:repeating-radial-gradient(circle at 20px 0,#57b7d9 0 14px,#1e6f96 15px 30px);animation:sea 3s ease-in-out infinite alternate}
+@keyframes sea{from{transform:translateY(6px)}to{transform:translateY(-8px)}}
+#beam{position:absolute;left:120px;top:36px;width:340px;height:60px;background:linear-gradient(90deg,#fff8c9cc,#fff8c900);clip-path:polygon(0 42%,100% 0,100% 100%,0 58%);transform-origin:left center;animation:beam 7s ease-in-out infinite alternate}
+@keyframes beam{from{transform:rotate(-9deg)}to{transform:rotate(11deg)}}
+#rain{position:absolute;inset:0;background:repeating-linear-gradient(105deg,transparent 0 18px,#ffffff55 19px 20px,transparent 21px 42px);animation:rain .5s linear infinite}
+@keyframes rain{to{background-position:30px 60px}}
+#winbar{position:absolute;left:50%;top:0;bottom:0;width:10px;background:#2c1d10}
+/* chart poster — the clue in plain sight */
+#chart{left:392px;top:104px;width:196px;height:250px;background:linear-gradient(#f6ead0,#e8d5ae);color:#243b4a;border:8px solid #6b4a26;border-radius:4px;padding:12px;box-shadow:0 14px 30px #0009}
+#chart h2{font-size:17px;letter-spacing:2px;text-align:center}
+#chart .sub{text-align:center;font-size:11px;letter-spacing:2px;color:#7a5a2e;margin:2px 0 10px}
+.bars{display:flex;align-items:flex-end;gap:14px;height:104px;border-bottom:3px solid #243b4a;padding:0 8px}
+.bar{flex:1;background:linear-gradient(#57b7d9,#1e6f96);position:relative}
+.bar b{position:absolute;top:-26px;left:50%;transform:translateX(-50%);font-size:22px;color:#b3261e;border:2px solid #b3261e;border-radius:50%;width:28px;height:28px;line-height:25px;text-align:center;background:#fff8}
+.bar span{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:1px}
+#chart p{margin-top:30px;text-align:center;font-size:13px;font-style:italic}
+/* clock */
+#clock{left:624px;top:104px;width:118px;height:118px;border-radius:50%;background:radial-gradient(circle,#f6ead0 62%,#c9a45c 64%,#6b4a26 72%);box-shadow:0 12px 26px #0009}
+#clock i{position:absolute;left:50%;top:50%;transform-origin:0 0;background:#243b4a;border-radius:4px}
+#hh{width:34px;height:6px;transform:rotate(232deg)} #mh{width:46px;height:4px;transform:rotate(234deg)}
+#clock em{position:absolute;inset:auto 0 16px 0;text-align:center;font-style:normal;font-size:13px;color:#7a5a2e;letter-spacing:2px}
+/* shelf + desk */
+#shelf{left:392px;top:392px;width:350px;height:14px;background:#6b4a26;box-shadow:0 10px 18px #0008}
+.book{position:absolute;bottom:14px;width:26px;border-radius:3px 3px 0 0}
+#desk{left:392px;top:486px;width:350px;height:98px;background:linear-gradient(#7a552e,#54381b);border-radius:6px;box-shadow:0 16px 30px #000a}
+#drawer{position:absolute;left:24px;top:18px;width:190px;height:58px;background:#8a6436;border:3px solid #54381b;border-radius:5px;cursor:pointer}
+#drawer:after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9b8,#a87c2e)}
+#drawer.open{background:#2e1f12;transform:translateY(8px)}
+#lamp{position:absolute;right:34px;top:-64px;width:14px;height:64px;background:#243b4a}
+#lamp:before{content:"";position:absolute;left:-24px;top:-38px;border:32px solid transparent;border-bottom:42px solid #ffd98a;filter:drop-shadow(0 0 26px #ffd98a)}
+#plant{left:776px;top:452px;width:70px;height:132px}
+#plant:before{content:"🌿";font-size:74px;position:absolute;left:-4px;top:-8px}
+#plant:after{content:"";position:absolute;left:12px;bottom:0;border:24px solid transparent;border-top:44px solid #a8542e;border-bottom:0}
+/* safe with dial */
+#safe{left:96px;top:470px;width:190px;height:150px;background:linear-gradient(145deg,#33505f,#16262f);border:6px solid #0a181f;border-radius:12px;box-shadow:0 16px 30px #000a}
+#safe .dial{position:absolute;left:50%;top:44%;width:86px;height:86px;margin:-43px;border-radius:50%;background:radial-gradient(circle,#d9e6ec 58%,#7d97a5 62%,#33505f 72%)}
+#safe .dial:after{content:"";position:absolute;left:50%;top:6px;width:6px;height:26px;margin-left:-3px;background:#b3261e;border-radius:3px}
+#safe .dial{transition:transform .35s}
+#safe p{position:absolute;inset:auto 0 8px 0;text-align:center;font-size:12px;letter-spacing:3px;color:#9fd8e8}
+#safe.open{background:linear-gradient(145deg,#0d1c24,#050d12)}
+/* door + three locks */
+#door{right:64px;top:92px;width:250px;height:492px;background:linear-gradient(90deg,#5e4020,#7a552e 18%,#5e4020 36%,#7a552e 54%,#5e4020 72%,#6b4a26);border:12px solid #2c1d10;border-radius:10px 10px 0 0;box-shadow:-18px 20px 40px #000a;cursor:pointer;transition:transform 1.2s;transform-origin:left center}
+#door.open{transform:perspective(900px) rotateY(-72deg)}
+#doorlight{position:absolute;right:64px;top:92px;width:250px;height:492px;background:radial-gradient(circle at 70% 40%,#fff3c4,#ffd98a 45%,#e8a33d);opacity:0;transition:opacity 1.2s;z-index:4}
+#doorlight.on{opacity:1}
+.lock{position:absolute;left:50%;transform:translateX(-50%);width:172px;background:#102a38ee;border:2px solid #c9a45c;border-radius:12px;padding:8px 10px;text-align:center;cursor:pointer;z-index:8}
+.lock:hover{filter:brightness(1.2)}
+.lock .ic{font-size:30px;line-height:1}
+.lock .nm{font-size:12px;letter-spacing:2px;color:#ffe9b8;margin-top:2px}
+.lock .st{font-size:11px;letter-spacing:2px;color:#ff9d8a}
+.lock.done{border-color:#57d98a}.lock.done .st{color:#57d98a}
+#lockPad{top:150px}#lockKey{top:262px}#lockWheel{top:374px}
+/* inventory + message */
+#inv{position:absolute;left:0;right:0;bottom:0;height:92px;background:linear-gradient(#0000,#000d 30%);display:flex;align-items:center;gap:14px;padding:14px 22px;z-index:30}
+#inv .lab{letter-spacing:3px;font-size:13px;color:#9fd8e8}
+.slot{width:118px;height:62px;border:2px dashed #c9a45c88;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0d334866;font-size:12px;letter-spacing:1px;color:#ffe9b8}
+.slot.full{border-style:solid;background:#15506e}
+.slot .ic{font-size:26px;line-height:1.1}
+#msg{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);max-width:860px;background:#04121cd9;border:1px solid #c9a45c;border-radius:14px;padding:12px 22px;font-size:19px;text-align:center;z-index:40;box-shadow:0 10px 30px #000}
+#msg b{color:#ffd98a}
+/* modal */
+#modal{position:absolute;inset:0;background:#020b12b8;display:none;align-items:center;justify-content:center;z-index:50}
+#modal.on{display:flex}
+.card{background:linear-gradient(#f6ead0,#e8d5ae);color:#243b4a;border:8px solid #6b4a26;border-radius:14px;padding:26px 34px;width:520px;text-align:center;box-shadow:0 30px 70px #000}
+.card h2{letter-spacing:3px;margin-bottom:10px}
+.card p{font-size:17px;line-height:1.45}
+.pad{display:grid;grid-template-columns:repeat(3,74px);gap:10px;justify-content:center;margin:16px 0}
+.pad button{height:58px;font-size:24px;border-radius:10px;border:2px solid #6b4a26;background:#fff8;color:#243b4a}
+.pad button:hover{background:#ffd98a}
+#padDisp{font-size:36px;letter-spacing:14px;background:#102a38;color:#57d98a;border-radius:10px;padding:6px 0 6px 14px;font-family:monospace}
+.dialbtns{display:flex;gap:12px;justify-content:center;align-items:center;margin:14px 0}
+.dialbtns button{width:64px;height:64px;font-size:28px;border-radius:50%;border:2px solid #6b4a26;background:#fff8}
+#dialNum{font-size:54px;width:110px;font-family:monospace}
+#dialSeq{letter-spacing:6px;font-size:20px;color:#7a5a2e;min-height:26px}
+.close{margin-top:14px;background:#243b4a;color:#ffe9b8;border:0;border-radius:8px;padding:10px 26px;font-size:16px;letter-spacing:2px}
+#win{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:radial-gradient(circle,#fff3c4cc,#e8a33d99 55%,#04121cdd);z-index:60;text-align:center;color:#243b4a}
+#win.on{display:flex}
+#win h2{font-size:58px;letter-spacing:6px}
+#win p{font-size:21px;max-width:640px;line-height:1.5}
+</style></head><body>
+<div id="stage">
+ <div id="wall"></div><div id="floor"></div>
+ <div id="doorlight"></div>
+ <div class="hot" id="window"><div id="beam"></div><div id="sea"></div><div id="rain"></div><div id="winbar"></div><span class="tag">THE TIDE IS RISING</span></div>
+ <div class="hot" id="chart"><h2>TIDE CHART</h2><div class="sub">KEEPER'S TABLE · TODAY</div>
+  <div class="bars">
+   <div class="bar" style="height:58%"><b>4</b><span>DAWN</span></div>
+   <div class="bar" style="height:26%"><b>1</b><span>NOON</span></div>
+   <div class="bar" style="height:92%"><b>7</b><span>DUSK</span></div>
+  </div><p>“Read the red heights<br>in the order of the day.”</p><span class="tag">EXAMINE CHART</span></div>
+ <div class="hot" id="clock"><i id="hh"></i><i id="mh"></i><em>STOPPED</em><span class="tag">A STOPPED CLOCK</span></div>
+ <div id="shelf"></div>
+ <div id="desk"><div id="lamp"></div><div id="drawer" class="hot" style="position:absolute"><span class="tag">LOCKED DRAWER</span></div></div>
+ <div class="hot" id="plant"><span class="tag">A THIRSTY FERN</span></div>
+ <div class="hot" id="safe"><div class="dial" id="safeDial"></div><p>KEEPER'S SAFE</p><span class="tag">DIAL SAFE</span></div>
+ <div id="rug" class="hot"><span class="tag">WOVEN RUG</span></div>
+ <div id="door"></div>
+ <div class="lock" id="lockPad"><div class="ic">🔒</div><div class="nm">1 · IRON PADLOCK</div><div class="st">LOCKED</div></div>
+ <div class="lock" id="lockKey"><div class="ic">⌨️</div><div class="nm">2 · KEYPAD</div><div class="st">LOCKED</div></div>
+ <div class="lock" id="lockWheel"><div class="ic">☸️</div><div class="nm">3 · TIDE WHEEL</div><div class="st">PANEL SCREWED SHUT</div></div>
+ <header><h1>ROOM BELOW THE TIDE<small>THREE LOCKS · ONE RISING SEA</small></h1>
+  <div id="tide">TIDE RISING<div id="tidebar"><div id="tidefill"></div></div></div>
+  <button class="hbtn" id="hintBtn">💡 HINT</button><button class="hbtn" id="resetBtn">↺ RESET</button></header>
+ <div id="msg">The tide-station door has <b>three locks</b>. Everything you need is in this one room — start by looking closely.</div>
+ <div id="inv"><span class="lab">INVENTORY</span></div>
+ <div id="modal"><div class="card" id="card"></div></div>
+ <div id="win"><h2>🌅 YOU ESCAPED</h2><p id="winText"></p><button class="close" onclick="location.search=''">PLAY AGAIN</button></div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const CODE="417", DIAL=[7,3,9];           // chart red heights dawn/noon/dusk; stopped clock 7:39
+const S={inv:[],rug:false,drawer:false,safe:false,pad:false,key:false,panel:false,wheel:0,won:false,moves:0,hints:0,t0:Date.now()};
+let AC=null; function beep(f,d=.12,type="sine",g=.06){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;v.gain.value=g;
+ o.connect(v).connect(AC.destination);o.start();v.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d);}catch(e){}}
+const ITEMS={"brass-key":["🗝️","BRASS KEY"],"screwdriver":["🪛","SCREWDRIVER"],"iron-key":["🔑","IRON KEY"],"note":["📜","KEEPER'S NOTE"]};
+function msg(h){$("msg").innerHTML=h}
+function renderInv(){const inv=$("inv");inv.querySelectorAll(".slot").forEach(e=>e.remove());
+ for(let i=0;i<4;i++){const d=document.createElement("div");const it=S.inv[i];
+  d.className="slot"+(it?" full":"");d.innerHTML=it?`<span class="ic">${ITEMS[it][0]}</span>${ITEMS[it][1]}`:"· empty ·";inv.appendChild(d);}}
+function give(it){if(!S.inv.includes(it)){S.inv.push(it);renderInv();}}
+function lockUI(){const set=(id,done,st)=>{const e=$(id);e.classList.toggle("done",done);e.querySelector(".st").textContent=st;
+  if(done)e.querySelector(".ic").textContent="🔓";};
+ set("lockPad",S.pad,S.pad?"OPEN":"LOCKED");set("lockKey",S.key,S.key?"OPEN":"LOCKED");
+ set("lockWheel",S.wheel>=3,S.wheel>=3?"OPEN":S.panel?`TURN THE WHEEL · ${S.wheel}/3`:"PANEL SCREWED SHUT");}
+function act(){S.moves++}
+function maybeWin(){if(S.pad&&S.key&&S.wheel>=3&&!S.won){S.won=true;$("door").classList.add("open");$("doorlight").classList.add("on");
+ beep(523,.3);setTimeout(()=>beep(659,.3),160);setTimeout(()=>beep(784,.5),320);
+ const secs=Math.max(1,Math.round((Date.now()-S.t0)/1000));
+ $("winText").textContent=`All three locks open. You step into the dawn as the tide takes the station behind you — escaped in ${S.moves} moves, ${secs} seconds, ${S.hints} hints.`;
+ setTimeout(()=>$("win").classList.add("on"),900);msg("<b>The door swings open.</b> Dawn, gulls, and dry land.");}}
+function openModal(html){$("card").innerHTML=html+'<br><button class="close" onclick="closeModal()">STEP BACK</button>';$("modal").classList.add("on");}
+function closeModal(){$("modal").classList.remove("on")}
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+/* --- room hotspots --- */
+$("rug").onclick=()=>{act();if(!S.rug){S.rug=true;$("rug").classList.add("lifted");give("brass-key");beep(880,.15);
+  msg("Under the rug: a <b>brass key</b>, still warm from the floorboards. Taken.");}
+ else msg("Only dust and a tide-stain shaped like a gull.");};
+$("drawer").onclick=()=>{act();if(S.drawer){openModal(`<h2>📜 KEEPER'S NOTE</h2><p>“Panel screws first, then turn the wheel <b>against the tide — three turns</b>.<br>The safe remembers the hour the clock stopped.<br>The door code is written where everyone can see it.”</p>`);return;}
+ if(!S.inv.includes("brass-key")){beep(180,.15,"square",.04);msg("The drawer is locked. Its key must be <b>hidden in plain sight</b> somewhere low.");return;}
+ S.drawer=true;$("drawer").classList.add("open");give("screwdriver");give("note");beep(660,.18);
+ msg("The brass key turns. Inside: a <b>screwdriver</b> and the <b>keeper's note</b>. Click the drawer again to read it.");};
+$("chart").onclick=()=>{act();beep(440,.1);openModal(`<h2>🌊 TIDE CHART</h2>
+ <p>Today's red heights, in the order of the day:</p>
+ <p style="font-size:34px;margin:14px 0">DAWN <b style="color:#b3261e">4</b> · NOON <b style="color:#b3261e">1</b> · DUSK <b style="color:#b3261e">7</b></p>
+ <p><i>“Read the red heights in the order of the day.”</i><br>Three digits. The keypad is listening.</p>`);};
+$("clock").onclick=()=>{act();beep(330,.1);openModal(`<h2>🕰️ THE STOPPED CLOCK</h2>
+ <p>Both hands froze together at <b style="font-size:30px">7:39</b> — the minute the sea took the lower stair.</p>
+ <p>The keeper trusted this hour more than any password.<br>A dial safe might remember it too: <b>7 … 3 … 9</b>.</p>`);};
+$("window").onclick=()=>{act();msg("Waves slap the glass. The lower stair is already gone — <b>three locks</b> between you and the roof path.");beep(220,.25,"sine",.05);};
+$("plant").onclick=()=>{act();msg("The fern is thriving on sea spray and neglect. No key in the pot — you checked twice.");};
+/* safe dial */
+let dialN=0,dialSeq=[];
+$("safe").onclick=()=>{act();if(S.safe){msg("The safe stands open and empty, smelling of salt and old charts.");return;}
+ dialN=0;dialSeq=[];
+ openModal(`<h2>🔐 KEEPER'S SAFE</h2><p>Turn the dial to each number of the remembered hour, pressing SET after each.</p>
+ <div class="dialbtns"><button onclick="dialTurn(-1)">−</button><div id="dialNum">0</div><button onclick="dialTurn(1)">+</button></div>
+ <div id="dialSeq">· · ·</div><button class="close" onclick="dialSet()">SET NUMBER</button>`);};
+function dialTurn(d){dialN=(dialN+d+10)%10;$("dialNum").textContent=dialN;$("safeDial").style.transform=`rotate(${dialN*36}deg)`;beep(500+dialN*40,.07);}
+function dialSet(){dialSeq.push(dialN);beep(700,.1);$("dialSeq").textContent=dialSeq.join(" · ")+" ·".repeat(Math.max(0,3-dialSeq.length));
+ if(dialSeq.length<3)return;
+ if(dialSeq.join()===DIAL.join()){S.safe=true;$("safe").classList.add("open");give("iron-key");closeModal();beep(880,.25);
+  msg("Click… click… <b>CLUNK.</b> Inside the safe: a heavy <b>iron key</b>. Taken.");}
+ else{dialSeq=[];$("dialSeq").textContent="✗ wrong hour — try again";beep(160,.25,"square",.05);}}
+/* door locks */
+$("lockPad").onclick=()=>{act();if(S.pad){msg("The iron padlock hangs open.");return;}
+ if(!S.inv.includes("iron-key")){beep(180,.15,"square",.04);msg("A heavy iron padlock. Its key is locked away too — <b>something with a dial</b>, perhaps.");return;}
+ S.pad=true;lockUI();beep(784,.25);msg("<b>Lock 1 open.</b> The iron key turns like it was oiled yesterday.");maybeWin();};
+let padBuf="";
+$("lockKey").onclick=()=>{act();if(S.key){msg("The keypad glows green. Lock 2 is open.");return;}padBuf="";
+ openModal(`<h2>⌨️ DOOR KEYPAD</h2><p>Three digits, written where everyone can see them.</p>
+ <div id="padDisp">···</div><div class="pad">${[1,2,3,4,5,6,7,8,9,"C",0,"⏎"].map(k=>`<button onclick="padKey('${k}')">${k}</button>`).join("")}</div>`);};
+function padKey(k){beep(600,.06);if(k==="C")padBuf="";else if(k==="⏎"){submitCode();return;}
+ else if(padBuf.length<3)padBuf+=k;$("padDisp").textContent=(padBuf+"···").slice(0,3);
+ if(padBuf.length===3)submitCode();}
+function submitCode(){if(padBuf===CODE){S.key=true;lockUI();closeModal();beep(880,.25);
+  msg("<b>Lock 2 open.</b> Dawn 4, noon 1, dusk 7 — the chart was the key all along.");maybeWin();}
+ else{padBuf="";$("padDisp").textContent="✗✗✗";beep(160,.25,"square",.05);setTimeout(()=>{if($("padDisp"))$("padDisp").textContent="···"},700);}}
+$("lockWheel").onclick=()=>{act();if(S.wheel>=3){msg("The tide wheel rests open.");return;}
+ if(!S.panel){if(!S.inv.includes("screwdriver")){beep(180,.15,"square",.04);
+   msg("The wheel hides behind a <b>screwed steel panel</b>. You need a tool — check anything that locks.");return;}
+  S.panel=true;lockUI();beep(520,.15);msg("Four screws out. The <b>tide wheel</b> is yours — turn it <b>against the tide, three turns</b>. Click it.");return;}
+ S.wheel++;lockUI();beep(300+S.wheel*120,.2,"triangle",.07);
+ msg(S.wheel<3?`The wheel groans round. <b>${S.wheel} of 3 turns.</b>`:"<b>Lock 3 open.</b> Water drains from the door seals with a sigh.");maybeWin();};
+$("door").onclick=()=>{if(!S.won)msg("Three locks. Padlock, keypad, tide wheel — open them all.");};
+/* hints / reset / tide */
+const HINTS=["Look low: something woven is hiding something brass.",
+ "The brass key opens the desk drawer. Read what the keeper left you.",
+ "The tide chart's red heights — dawn, noon, dusk — are the keypad code.",
+ "The stopped clock shows 7:39. The safe dial wants 7, then 3, then 9.",
+ "Iron key → padlock. Screwdriver → panel, then click the wheel three times."];
+$("hintBtn").onclick=()=>{msg("💡 "+HINTS[Math.min(S.hints,HINTS.length-1)]);S.hints++;beep(990,.12);};
+$("resetBtn").onclick=()=>location.search="";
+setInterval(()=>{const p=Math.min(96,12+(Date.now()-S.t0)/4000);$("tidefill").style.width=p+"%";
+ $("sea").style.height=(46+p/3)+"%";},1000);
+/* books on shelf */
+[["#8e2f35",64],["#1e6f96",78],["#c9a45c",58],["#2e7d5b",72],["#5b3a8e",66],["#a8542e",80]].forEach((b,i)=>{
+ const d=document.createElement("div");d.className="book";d.style.cssText=`left:${14+i*30}px;height:${b[1]}px;background:${b[0]}`;$("shelf").appendChild(d);});
+renderInv();lockUI();
+/* screenshot staging + self-test (real game functions, deterministic) */
+const q=new URLSearchParams(location.search),shot=q.get("shot");
+function solve(){ $("rug").click();$("drawer").click();$("chart").click();closeModal();$("clock").click();closeModal();
+ $("safe").click();[7,3,9].forEach(n=>{while(dialN!==n)dialTurn(1);dialSet();});
+ $("lockPad").click();$("lockKey").click();[...CODE].forEach(padKey);
+ $("lockWheel").click();$("lockWheel").click();$("lockWheel").click();$("lockWheel").click(); }
+if(shot==="clue"){$("rug").click();$("chart").click();}
+else if(shot==="locks"){$("rug").click();$("drawer").click();closeModal();
+ $("safe").click();[7,3,9].forEach(n=>{while(dialN!==n)dialTurn(1);dialSet();});
+ $("lockPad").click();$("lockWheel").click();$("lockKey").click();}
+else if(shot==="win"){solve();$("win").classList.add("on");}
+if(q.get("selftest")){solve();const pass=S.won&&S.pad&&S.key&&S.wheel>=3&&S.inv.length===4;
+ document.title=pass?"SELFTEST PASS":"SELFTEST FAIL";
+ const d=document.createElement("div");d.id="selftest";d.textContent=document.title+
+  ` moves=${S.moves} inv=${S.inv.join(",")}`;$("stage").appendChild(d);}
+</script></body></html>
